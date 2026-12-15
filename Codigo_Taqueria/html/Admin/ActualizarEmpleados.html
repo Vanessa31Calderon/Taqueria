@@ -1,0 +1,121 @@
+<!-- Este documento HTML es solo para actualizar información de un empleado -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actualizar Empleados</title>
+  <link rel="stylesheet" href="../../css/Admin/AdministrarEmpleados.css" />
+</head>
+<body>
+  <div class="admin-empleados-container">
+    <h2 class="admin-empleados-titulo">Actualizar Empleados</h2>
+    <form class="admin-empleados-form" action="#" method="post">
+      
+      <label for="id_empleado" class="admin-empleados-label">ID</label>
+      <input type="text" name="id" id="id_empleado" class="admin-empleados-input" readonly />
+
+      <label for="nombre" class="admin-empleados-label">Nombres</label>
+      <input type="text" id="nombre" name="nombre" class="admin-empleados-input" required />
+
+      <label for="ap_paterno" class="admin-empleados-label">Apellido Paterno</label>
+      <input type="text" id="ap_paterno" name="ap_paterno" class="admin-empleados-input" required />
+
+      <label for="ap_materno" class="admin-empleados-label">Apellido Materno</label>
+      <input type="text" id="ap_materno" name="ap_materno" class="admin-empleados-input" required />
+
+      <label for="correo" class="admin-empleados-label">Correo</label>
+      <input type="email" id="correo" name="correo" class="admin-empleados-input" required />
+
+      <label for="contraseña" class="admin-empleados-label">Contraseña</label>
+      <input type="password" id="contraseña" name="contraseña" class="admin-empleados-input" disabled />
+
+      <label for="rol" class="admin-empleados-label">Rol</label>
+      <input type="text" id="rol" name="rol" class="admin-empleados-input" required />
+
+      <button type="submit" class="admin-empleados-btn-principal">Actualizar Empleado</button>
+      <button type="button" class="admin-empleados-btn-secundario" id="btn-cancelar">Cancelar</button>
+      <a href="Empleados.html" class="admin-empleados-btn-regresar">Regresar</a>
+    </form>
+  </div>
+
+  <script>
+    const formulario = document.querySelector('.admin-empleados-form');
+
+    function llenarFormulario(datos) {
+      document.getElementById('nombre').value = datos.nombres || '';
+      document.getElementById('ap_paterno').value = datos.ap_paterno || '';
+      document.getElementById('ap_materno').value = datos.ap_materno || '';
+      document.getElementById('correo').value = datos.correo || '';
+      document.getElementById('rol').value = datos.rol || '';
+    }
+
+    formulario.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('id_empleado').value;
+      if (!id) {
+        alert('No se encontró el ID del empleado');
+        return;
+      }
+
+      const datos = {
+        nombres: document.getElementById('nombre').value.trim(),
+        ap_paterno: document.getElementById('ap_paterno').value.trim(),
+        ap_materno: document.getElementById('ap_materno').value.trim(),
+        correo: document.getElementById('correo').value.trim(),
+        rol: document.getElementById('rol').value.trim(),
+      };
+
+      try {
+        const response = await fetch(`/usuario/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(datos)
+        });
+
+        if (response.ok) {
+          alert('Empleado actualizado correctamente');
+          window.location.href = 'MostrarEmpleados.html';
+        } else {
+          const errorText = await response.text();
+          alert('Error al actualizar empleado: ' + errorText);
+        }
+      } catch (error) {
+        console.error('Error al enviar datos:', error);
+        alert('Error al conectar con el servidor');
+      }
+    });
+
+    document.getElementById('btn-cancelar').addEventListener('click', () => {
+      window.location.href = 'MostrarEmpleados.html';
+    });
+
+    async function cargarEmpleado() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || localStorage.getItem('id_empleado');
+      if (!id) {
+        alert('No se encontró el ID del empleado');
+        return;
+      }
+
+      try {
+        const response = await fetch(`/usuario/${encodeURIComponent(id)}`);
+        if (!response.ok) throw new Error('No se pudo obtener el empleado');
+        const empleado = await response.json();
+
+        document.getElementById('id_empleado').value = empleado.id_usuario || id;
+        llenarFormulario(empleado);
+      } catch (error) {
+        console.error('Error al cargar el empleado:', error);
+        alert('Error al cargar los datos del empleado');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', cargarEmpleado);
+  </script>
+</body>
+</html>
+
